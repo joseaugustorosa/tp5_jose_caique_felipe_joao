@@ -1,0 +1,19 @@
+# Ambiente completo do projeto: API, testes e notebook de EDA (eda/eda_tp3.ipynb).
+# Python 3.13.
+-r fastapi/requirements.txt
+
+pandas==3.1.1
+numpy==2.5.5
+matplotlib==3.11.2
+seaborn==0.13.2
+scipy==1.18.1
+scikit-learn==1.9.1
+ipykernel==7.4.0
+nbconvert==7.17.2
+
+# /eda
+joblib==1.4.2
+
+
+# Carregamento de variaveis de ambiente:
+python-dotenv==1.0.1

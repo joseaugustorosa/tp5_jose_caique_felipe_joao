@@ -1,0 +1,25 @@
+# API (FastAPI) e testes automatizados. Usado pelo GitHub Actions e pelo scan do OWASP ZAP.
+# Python 3.13 (pydantic 2.10 nao tem wheel para versoes mais novas).
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.12.2
+PyJWT==2.10.1
+bcrypt==4.2.1
+python-multipart==0.0.20
+sqlmodel>=0.0.22,<0.1.0
+slowapi==0.1.9
+httpx
+
+# Testes (pytest + TestClient do FastAPI, que depende do httpx)
+pytest==9.2.0
+httpx==0.28.1
+
+# Carregamento dos modelos preditivos
+scikit-learn==1.9.1
+joblib==1.4.2
+openai-agents==0.18.1
+openai==2.54.0
+google-genai
+
+# Carregamento de variaveis de ambiente:
+python-dotenv==1.0.1

@@ -1,0 +1,103 @@
+# Plano do OWASP ZAP (Automation Framework) para o scan PASSIVO da API.
+# Executado por zap/run_zap_scan.sh. Nenhuma regra de scan ativo e usada.
+#
+# Variaveis de ambiente esperadas:
+#   ZAP_TARGET      URL base da API (ex.: http://tp3-api:8000)
+#   ZAP_AUTH_TOKEN  JWT valido, para que as rotas protegidas tambem respondam 200 e sejam analisadas
+env:
+  contexts:
+    - name: tp3-api
+      urls:
+        - ${ZAP_TARGET}/docs
+      includePaths:
+        - ${ZAP_TARGET}.*
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+      enableTags: false
+
+  # Injeta o token em todas as requisicoes para cobrir as respostas autenticadas.
+  - type: replacer
+    parameters:
+      deleteAllRules: true
+    rules:
+      - description: Bearer token
+        matchType: req_header
+        matchString: Authorization
+        matchRegex: false
+        replacementString: Bearer ${ZAP_AUTH_TOKEN}
+
+  # Importa a especificacao OpenAPI e envia uma requisicao para cada operacao documentada.
+  - type: openapi
+    parameters:
+      apiUrl: ${ZAP_TARGET}/openapi.json
+      targetUrl: ${ZAP_TARGET}
+      context: tp3-api
+
+  # Requisicoes explicitas: pagina de documentacao, login valido e leitura de recursos.
+  - type: requestor
+    requests:
+      - url: ${ZAP_TARGET}/docs
+        method: GET
+      - url: ${ZAP_TARGET}/redoc
+        method: GET
+      - url: ${ZAP_TARGET}/docs/oauth2-redirect
+        method: GET
+      - url: ${ZAP_TARGET}/health
+        method: GET
+      - url: ${ZAP_TARGET}/auth/token
+        method: POST
+        headers:
+          - "Content-Type: application/x-www-form-urlencoded"
+        data: username=analista&password=Analista%402025
+      - url: ${ZAP_TARGET}/predict
+        method: POST
+        headers:
+          - "Content-Type: application/json"
+        data: '{"text": "I was charged twice for the same subscription."}'
+      - url: ${ZAP_TARGET}/predictions
+        method: GET
+      - url: ${ZAP_TARGET}/predictions/1
+        method: GET
+
+  - type: spider
+    parameters:
+      context: tp3-api
+      url: ${ZAP_TARGET}/docs
+      maxDuration: 1
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/out
+      reportFile: relatorio_zap_TP3
+      reportTitle: Scan passivo OWASP ZAP - Customer Support Intent API (TP3)
+    risks: [high, medium, low, info]
+    confidences: [high, medium, low, confirmed]
+
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: /zap/out
+      reportFile: relatorio_zap_TP3
+      reportTitle: Scan passivo OWASP ZAP - Customer Support Intent API (TP3)
+    risks: [high, medium, low, info]
+    confidences: [high, medium, low, confirmed]
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/out
+      reportFile: relatorio_zap_TP3
+    risks: [high, medium, low, info]
+    confidences: [high, medium, low, confirmed]

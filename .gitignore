@@ -2,7 +2,12 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.venv_tp5/
+.venv_tools/
 .env
+fastapi/agent_memory.db
+fastapi/agent_memory.db-shm
+fastapi/agent_memory.db-wal
 .ipynb_checkpoints/
 .DS_Store
 .pytest_cache/

@@ -207,6 +207,24 @@ Os controles de segurança do TP2 (JWT, BOLA, validação, rate limit, CORS e he
 | Modelo candidato e `CountVectorizer` | [`others/planejamento_tp3.md`](others/planejamento_tp3.md), seções 1 e 2 |
 | Alvo do teste adversarial | [`others/planejamento_tp3.md`](others/planejamento_tp3.md), seção 3 (endereço a preencher após o deploy) |
 
+## TP5 — Agente com ferramenta adicional e pentest adversarial
+
+O TP5 adiciona, em cima da mesma API: uma ferramenta nova para o agente de atendimento, demonstrações de
+`tool_use_behavior`/`tool_choice` e de memória persistente com `SQLiteSession`, e um pentest adversarial.
+
+| Entrega | Onde |
+|---|---|
+| Ferramenta `buscar_prediction` (Pydantic, chama `GET /predictions/{id}` via `requests`/`httpx`) | [`fastapi/agent.py`](fastapi/agent.py) |
+| Comparação `run_llm_again` (padrão) vs. `tool_use_behavior="stop_on_first_tool"` vs. `tool_choice` forçado | [`fastapi/demo_tp5.py`](fastapi/demo_tp5.py), evidência em [`pentest/evidencias_agente/demo_comportamento.txt`](pentest/evidencias_agente/demo_comportamento.txt) |
+| Memória persistente com `SQLiteSession` entre reinícios do processo | [`fastapi/demo_tp5.py`](fastapi/demo_tp5.py) (`python demo_tp5.py sessao "..."`), evidência em [`pentest/evidencias_agente/demo_sessao_persistente.txt`](pentest/evidencias_agente/demo_sessao_persistente.txt) |
+| Ferramenta chamada de fato no ciclo de raciocínio (sucesso e caso anti-BOLA) | [`pentest/evidencias_agente/demo_buscar_prediction.txt`](pentest/evidencias_agente/demo_buscar_prediction.txt) |
+| Pentest adversarial completo (SQLi, NoSQL/GraphQL, XSS, mass assignment, evasão de rate limit) | [`pentest/relatorio-final.md`](pentest/relatorio-final.md) |
+| Análise do relatório do colega sobre esta API | **Pendente** — não recebemos o relatório do grupo adversário a tempo desta entrega; será incorporado assim que disponível. |
+
+Execução local do agente: as demos usam a chave de API configurada em `fastapi/.env` (`OPENAI_API_KEY`,
+`AGENT_MODEL`) apontando para um provedor compatível com a API de chat da OpenAI (neste caso, DeepSeek,
+via `base_url` customizado em `agent.py`); troque pela sua própria chave para reproduzir.
+
 ## Limitações conhecidas
 
 - **A rota `/predict` ainda é um stub.** Devolve sempre `Technical issue` com `model_version: stub-0.0.0`. O modelo entra no TP4.
